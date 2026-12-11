@@ -114,9 +114,9 @@
     const player = retainedPlayer || playerSlot.querySelector('#youtube-watch-player');
     if (retainedPlayer) playerSlot.replaceChildren(player);
     player.removeAttribute('controls');
-    player._youtubePageBindings?.abort();
+    player._pageBindings?.abort();
     const youtubePageBindings = new AbortController();
-    player._youtubePageBindings = youtubePageBindings;
+    player._pageBindings = youtubePageBindings;
     const playerSignal = youtubePageBindings.signal;
     const autoplayTransition = sessionStorage.getItem('youtube:autoplay-next') === videoId;
     if (autoplayTransition) sessionStorage.removeItem('youtube:autoplay-next');
@@ -126,7 +126,7 @@
     const captions = document.getElementById('youtube-captions');
     const playerShell = document.getElementById('youtube-player-shell');
     let queueItems = [];
-    let stopMse = player._youtubeStopMse || null;
+    let stopMse = player._stopStream || null;
     let currentMse = null;
     let fallbackStreamUrl = null;
 
@@ -161,6 +161,7 @@
     function renderCatalogMetadata(item) {
         if (!item) return;
         player.dataset.persistentModule = 'youtube';
+        player.dataset.persistentKind = 'YouTube';
         player.dataset.persistentTitle = item.title || 'YouTube';
         player.dataset.persistentChannel = item.channel_title || 'YouTube';
         player.dataset.artwork = item.thumbnail_url || '';
@@ -222,7 +223,7 @@
     function useFallback(streamUrl, resumeAt = 0, resumePlaying = false) {
         stopMse?.();
         stopMse = null;
-        player._youtubeStopMse = null;
+        player._stopStream = null;
         player.src = streamUrl;
         player.load();
         if (resumeAt > 0) {
@@ -245,9 +246,9 @@
         try {
             const {createFile} = await import('/static/mp4box.all.mjs');
             stopMse?.();
-            player._youtubeTransportBindings?.abort();
+            player._transportBindings?.abort();
             const transportBindings = new AbortController();
-            player._youtubeTransportBindings = transportBindings;
+            player._transportBindings = transportBindings;
             const mediaSource = new MediaSource();
             const objectUrl = URL.createObjectURL(mediaSource);
             let stopped = false;
@@ -256,7 +257,7 @@
                 transportBindings.abort();
                 URL.revokeObjectURL(objectUrl);
             };
-            player._youtubeStopMse = stopMse;
+            player._stopStream = stopMse;
             player.removeAttribute('src');
             player.src = objectUrl;
             await new Promise((resolve, reject) => {
@@ -335,6 +336,7 @@
             const payload = await apiJson(response);
             document.title = `${payload.title} — NetSanctum`;
             player.dataset.persistentModule = 'youtube';
+            player.dataset.persistentKind = 'YouTube';
             player.dataset.persistentTitle = payload.title || 'YouTube';
             player.dataset.persistentChannel = payload.channel_title || 'YouTube';
             player.dataset.artwork = payload.thumbnail_url || catalogItem?.thumbnail_url || '';

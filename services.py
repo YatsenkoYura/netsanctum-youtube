@@ -17,7 +17,7 @@ from app.core.browser_client import browser_runtime_client
 from app.core.browser_snapshots import browser_snapshot_store
 from app.core.config import get_settings
 from app.core.modules import module_registry
-from app.core.ytdlp_pipeline import (
+from app.lib.ytdlp import (
     YtDlpErrorKind,
     YtDlpPipelineError,
     classify_ytdlp_error,

@@ -12,6 +12,7 @@ MODULE = ModuleSpec(
     title_en="YouTube",
     title_ru="YouTube",
     dashboard_url="/youtube/dashboard",
+    in_place_paths=("/youtube/dashboard", "/youtube/watch/{video_id}"),
     order=25,
     router="app.modules.youtube.router:router",
     templates="templates",
